@@ -57,7 +57,7 @@ const state = {
 
 function gallery() { return window.MM.GALLERIES[state.galleryIndex]; }
 function remaining() { return gallery().diffs.length - state.found.size; }
-function comboPoints() { return Math.min(100 + state.combo * 25, 250); }
+function comboPoints() { return Math.min(100 + Math.max(0, state.combo) * 25, 250); }
 
 /* ---------------- HUD ---------------- */
 function updateHud() {
