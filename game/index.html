@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Midnight Museum — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #14102b; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    color: #fff7e0;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    background:
+      radial-gradient(900px 420px at 50% -80px, #3b2a72 0%, rgba(59,42,114,0) 70%),
+      radial-gradient(700px 500px at 8% 110%, #1d3a5f 0%, rgba(29,58,95,0) 70%),
+      #14102b;
+    padding: 10px 12px 14px;
+    user-select: none; -webkit-user-select: none;
+  }
+  header { text-align: center; width: 1240px; max-width: 100%; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 38px; letter-spacing: 1px; line-height: 1.05;
+    color: #ffd968;
+    text-shadow: 0 2px 0 #8a5a00, 0 4px 14px rgba(0,0,0,.55);
+  }
+  h1 .moon { color: #fff3c4; }
+  .hook { font-size: 17.5px; margin-top: 2px; color: #e8e0ff; }
+  .hook b { color: #7dffb0; }
+  #hud {
+    width: 1240px; max-width: 100%;
+    display: flex; align-items: center; gap: 9px;
+    margin: 8px 0 7px; flex-wrap: nowrap; justify-content: space-between;
+  }
+  .pill {
+    background: rgba(255,255,255,.08);
+    border: 2px solid rgba(255,217,104,.55);
+    border-radius: 999px; padding: 5px 13px;
+    font-size: 16.5px; font-weight: bold; white-space: nowrap;
+  }
+  #counter { background: #14532d; border-color: #4ade80; color: #d9ffe4; font-size: 20px; }
+  #galleryName { color: #ffd968; }
+  #timerWrap { flex: 1 1 130px; min-width: 110px; }
+  #timerLabel { font-size: 14px; color: #cfc6ff; margin-bottom: 2px; font-weight: bold; }
+  #timerBarOuter {
+    height: 18px; border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35);
+  }
+  #timerBar { height: 100%; width: 100%; background: linear-gradient(90deg,#38bdf8,#4ade80); transition: width .2s linear; }
+  #timerBar.low { background: linear-gradient(90deg,#f97316,#ef4444); }
+  button {
+    font: inherit; font-weight: bold; cursor: pointer;
+    background: #ffd968; color: #3a2503; border: 0; border-radius: 999px;
+    padding: 7px 14px; font-size: 16px; box-shadow: 0 3px 0 #a97a12; white-space: nowrap;
+  }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a97a12; }
+  button.ghost { background: rgba(255,255,255,.12); color: #fff7e0; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+  #stage { position: relative; width: 1240px; max-width: 100%; }
+  canvas {
+    display: block; width: 1240px; max-width: 100%; height: auto;
+    border-radius: 18px; cursor: crosshair; touch-action: manipulation;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  }
+  #toast {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(8px);
+    background: rgba(10,40,22,.94); color: #d9ffe4; border: 2px solid #4ade80;
+    font-size: 22px; font-weight: bold; padding: 10px 22px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+    white-space: nowrap; max-width: 96%;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.bad { background: rgba(60,12,12,.94); border-color: #f87171; color: #ffe1e1; }
+  #overlay {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(12,8,32,.72); border-radius: 18px; text-align: center;
+  }
+  #overlay.show { display: flex; }
+  .card {
+    background: #241a4d; border: 3px solid #ffd968; border-radius: 22px;
+    padding: 30px 44px; max-width: 680px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .card h2 { font-family: Georgia, serif; font-size: 40px; color: #ffd968; margin-bottom: 8px; }
+  .card p { font-size: 20px; line-height: 1.45; color: #efe9ff; margin-bottom: 10px; }
+  .card .stars { font-size: 44px; letter-spacing: 6px; color: #ffd968; margin: 6px 0; }
+  .card .big { font-size: 30px; font-weight: bold; color: #7dffb0; }
+  footer { width: 1240px; max-width: 100%; margin-top: 7px; text-align: center; font-size: 14.5px; color: #bdb2e8; white-space: nowrap; }
+  footer b { color: #fff7e0; }
+  kbd {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.4);
+    border-bottom-width: 3px; border-radius: 5px; padding: 0 6px; font-family: inherit; font-weight: bold; color: #fff;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1><span class="moon">☾</span> THE MIDNIGHT MUSEUM <span class="moon">☽</span></h1>
+    <p class="hook">Overnight, someone quietly swapped details in the exhibits. <b>Click a difference on either picture</b> — 7 hide in every gallery!</p>
+  </header>
+
+  <div id="hud">
+    <span class="pill" id="galleryName">Gallery 1 of 4 · Dinosaur Hall</span>
+    <span class="pill" id="counter">0 of 7 found · 7 remain</span>
+    <div id="timerWrap">
+      <div id="timerLabel">⏳ 90s</div>
+      <div id="timerBarOuter"><div id="timerBar"></div></div>
+    </div>
+    <span class="pill" id="score">Score 0</span>
+    <span class="pill" id="combo">Combo ×1</span>
+    <button id="hintBtn" type="button">🏮 Hint (H) · 3</button>
+    <button id="pauseBtn" type="button" class="ghost">⏸ Pause (P)</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="game" width="1240" height="560" aria-label="Two museum pictures side by side. Click the differences."></canvas>
+    <div id="toast" role="status"></div>
+    <div id="overlay"><div class="card" id="overlayCard"></div></div>
+  </div>
+
+  <footer>
+    <b>Click</b> a difference on either picture &nbsp;·&nbsp;
+    <kbd>H</kbd> hint &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>M</kbd> mute &nbsp;·&nbsp;
+    <b>Arrows</b> move the magnifier, <kbd>Enter</kbd> picks &nbsp;·&nbsp; Wrong click: −5s, combo breaks!
+  </footer>
+
+  <script src="src/scenes.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
